@@ -1,0 +1,73 @@
+﻿@model List<EmployeeVerificationViewModel>
+@using System.Security.Claims
+
+@{
+    ViewData["Title"] = "Verification Management";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    var name = User.FindFirst("Name")?.Value ?? "";
+    var surname = User.FindFirst("Surname")?.Value ?? "";
+    var role = User.FindFirst(ClaimTypes.Role)?.Value ?? "Administrator";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2>Verification Management</h2>
+        <div>
+            <span class="fw-bold">@name @surname</span>
+            <span class="text-muted">| @role</span>
+            <a asp-action="Index" asp-controller="AdminDashboard" class="btn btn-outline-secondary btn-sm ms-3">Back to Dashboard</a>
+            <form asp-action="Logout" asp-controller="Account" method="post" class="d-inline ms-2">
+                <button type="submit" class="btn btn-outline-danger btn-sm">Sign Out</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="alert alert-info">All submitted verifications are listed below. You can approve, reject, or view details.</div>
+
+    <table class="table table-bordered table-striped">
+        <thead class="table-light">
+            <tr>
+                <th>Employee</th>
+                <th>Department</th>
+                <th>Submitted On</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var v in Model)
+            {
+                var badgeClass = v.status switch
+                {
+                    "Approved" => "bg-success",
+                    "Rejected" => "bg-danger",
+                    "Pending" => "bg-warning text-dark",
+                    "Needs Review" => "bg-dark",
+                    _ => "bg-secondary"
+                };
+
+                <tr>
+                    <td>@v.fullName</td>
+                    <td>@v.department</td>
+                    <td>@(v.submittedAt?.ToString("yyyy-MM-dd") ?? "N/A")</td>
+                    <td><span class="badge @badgeClass">@v.status</span></td>
+                    <td>
+                        <a asp-action="ViewRequest" asp-controller="Admin" asp-route-uid="@v.employeeUid" class="btn btn-outline-primary btn-sm">View</a>
+                        @if (v.status == "Pending")
+                        {
+                            <form asp-action="ApproveRequest" asp-controller="Admin" method="post" class="d-inline">
+                                <input type="hidden" name="uid" value="@v.employeeUid" />
+                                <button type="submit" class="btn btn-success btn-sm">Approve</button>
+                            </form>
+                            <form asp-action="RejectRequest" asp-controller="Admin" method="post" class="d-inline">
+                                <input type="hidden" name="uid" value="@v.employeeUid" />
+                                <button type="submit" class="btn btn-danger btn-sm">Reject</button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

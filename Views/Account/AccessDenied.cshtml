@@ -1,0 +1,14 @@
+﻿@{
+    ViewData["Title"] = "Access Denied";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="text-center mt-5">
+    <h1 class="text-danger">Access Denied</h1>
+    <p>You do not have permission to access this page.</p>
+    @if (ViewBag.ReturnUrl != null)
+    {
+        <p>Requested URL: <code>@ViewBag.ReturnUrl</code></p>
+    }
+    <a class="btn btn-primary" asp-controller="Home" asp-action="Index">Go to Home</a>
+</div>

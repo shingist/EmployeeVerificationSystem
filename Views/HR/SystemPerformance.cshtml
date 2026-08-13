@@ -1,0 +1,48 @@
+﻿@{
+    ViewData["Title"] = "System Performance";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container mt-4">
+    <h2 class="mb-4">System Performance Dashboard</h2>
+    <p class="text-muted">Live metrics and trends for employee verification activity.</p>
+
+    <!-- Verification Rate -->
+    <label><strong>Verification Rate:</strong> @ViewBag.VerificationRate%</label>
+    <div class="progress mb-3">
+        <div class="progress-bar bg-primary" role="progressbar"
+             style="width: @ViewBag.VerificationRate%" aria-valuenow="@ViewBag.VerificationRate"
+             aria-valuemin="0" aria-valuemax="100">
+            @ViewBag.VerificationRate%
+        </div>
+    </div>
+
+    <!-- System Uptime -->
+    <label><strong>System Uptime:</strong> @ViewBag.SystemUptime</label>
+    <div class="progress mb-3">
+        <div class="progress-bar bg-success" role="progressbar"
+             style="width: @ViewBag.SystemUptime" aria-valuenow="@ViewBag.SystemUptime"
+             aria-valuemin="0" aria-valuemax="100">
+            @ViewBag.SystemUptime
+        </div>
+    </div>
+
+    <!-- Processing Efficiency -->
+    <label><strong>Processing Efficiency:</strong> @ViewBag.AvgProcessingTime days</label>
+    @{
+        var efficiency = 100 - ((double)ViewBag.AvgProcessingTime / 7.0 * 100);
+        var efficiencyRounded = Math.Max(0, Math.Min(100, Math.Round(efficiency, 1)));
+    }
+    <div class="progress mb-3">
+        <div class="progress-bar bg-warning" role="progressbar"
+             style="width: @efficiencyRounded%" aria-valuenow="@efficiencyRounded"
+             aria-valuemin="0" aria-valuemax="100">
+            @efficiencyRounded%
+        </div>
+    </div>
+
+    <!-- Admin Count -->
+    <p><strong>Active Administrators:</strong> @ViewBag.ActiveAdmins</p>
+
+    <a asp-action="Index" asp-controller="HRDashboard" class="btn btn-outline-secondary mt-3">← Back to Dashboard</a>
+</div>

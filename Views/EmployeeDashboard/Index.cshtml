@@ -1,0 +1,128 @@
+﻿@{
+    ViewData["Title"] = "Employee Dashboard";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    var name = User.FindFirst("Name")?.Value ?? "";
+    var surname = User.FindFirst("Surname")?.Value ?? "";
+    var employeeNumber = User.FindFirst("EmployeeNumber")?.Value ?? "";
+    var email = User.Identity?.Name ?? "";
+    var statusMap = ViewBag.StatusMap as Dictionary<string, string>;
+    var completion = ViewBag.CompletionPercentage;
+    var recentActivity = ViewBag.RecentActivity as List<string>;
+}
+<div class="container mt-4">
+    <!-- HEADER -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2>Employee Verification Portal</h2>
+        <div>
+            <span class="fw-bold">@name @surname</span>
+            <span class="text-muted">| Employee @employeeNumber</span>
+            <form asp-action="Logout" asp-controller="Account" method="post" class="d-inline">
+                <button type="submit" class="btn btn-outline-danger btn-sm ms-2">Sign Out</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- WELCOME -->
+    <div class="mb-4">
+        <h4>Welcome back, @name @surname!</h4>
+        <p class="text-muted">Secure Document Management Portal</p>
+    </div>
+
+    <!-- ALERT -->
+    <div class="alert alert-warning">
+        <strong>Action Required!</strong> You have 2 urgent notification(s) that need your attention.
+    </div>
+
+    <!-- ACTION BUTTONS -->
+    <div class="row mb-4">
+        <div class="col-md-3 mb-2">
+            <a asp-action="UploadDocuments" asp-controller="Employee" class="btn btn-primary w-100">Upload Documents</a>
+        </div>
+
+
+        <div class="col-md-3 mb-2">
+            <a asp-action="SubmitVerification" asp-controller="Employee" class="btn btn-success w-100">Submit Verification</a>
+        </div>
+        <div class="col-md-3 mb-2">
+            <a asp-action="ViewStatus" asp-controller="Employee" class="btn btn-warning w-100">View Status</a>
+        </div>
+        <div class="col-md-3 mb-2">
+            <a asp-action="Notifications" asp-controller="Employee" class="btn btn-info w-100">Notifications</a>
+        </div>
+        <div class="col-md-3 mb-2">
+            <a asp-action="Support" asp-controller="Employee" class="btn btn-outline-secondary w-100">Help & Support</a>
+        </div>
+    </div>
+
+    <!-- VERIFICATION STATUS -->
+    <div class="card mb-4 shadow-sm">
+        <div class="card-header bg-light">
+            <h5 class="mb-0">Verification Status</h5>
+        </div>
+        <div class="card-body">
+            <p><strong>Overall Completion:</strong></p>
+            <div class="progress mb-3" style="height: 25px;">
+                <div class="progress-bar bg-success" role="progressbar"
+                     style="width: @completion%;" aria-valuenow="@completion" aria-valuemin="0" aria-valuemax="100">
+                    @completion%
+                </div>
+            </div>
+            <div class="row text-center">
+                <div class="col-md-3">
+                    <div class="border p-2 rounded bg-light">ID Document: <strong>@statusMap["id_document"]</strong></div>
+                </div>
+                <div class="col-md-3">
+                    <div class="border p-2 rounded bg-light">Certificates: <strong>@statusMap["certificates"]</strong></div>
+                </div>
+                <div class="col-md-3">
+                    <div class="border p-2 rounded bg-light">Contract: <strong>@statusMap["employment_contract"]</strong></div>
+                </div>
+                <div class="col-md-3">
+                    <div class="border p-2 rounded bg-light">Proof of Residence: <strong>@statusMap["proof_of_residence"]</strong></div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- RECENT ACTIVITY -->
+    <div class="card mb-4 shadow-sm">
+        <div class="card-header bg-light">
+            <h5 class="mb-0">Recent Activity</h5>
+        </div>
+        <div class="card-body">
+            <ul class="list-group">
+                @if (recentActivity != null && recentActivity.Any())
+                {
+                    foreach (var entry in recentActivity.OrderByDescending(e => e))
+                    {
+                        <li class="list-group-item">@entry</li>
+                    }
+                }
+                else
+                {
+                    <li class="list-group-item text-muted">No recent activity recorded.</li>
+                }
+            </ul>
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="text-center mt-5">
+        <hr />
+        <p>
+            <strong>@name @surname</strong> <br />
+            <span class="text-muted">Employee @employeeNumber</span><br />
+            <span class="text-muted">@email</span>
+        </p>
+        <form asp-action="Logout" asp-controller="Account" method="post">
+            <button type="submit" class="btn btn-outline-danger btn-sm">Sign Out</button>
+        </form>
+        <p class="mt-2 text-muted">
+            © @DateTime.Now.Year - National Treasury, Republic of South Africa<br />
+            This system is for authorized personnel only.
+        </p>
+        <a href="#">Privacy Policy</a> | <a href="#">Contact Us</a>
+    </footer>
+</div>

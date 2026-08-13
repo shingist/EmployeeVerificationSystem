@@ -1,0 +1,62 @@
+﻿@model SupportRequestViewModel
+@{
+    ViewData["Title"] = "Support & Help";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container mt-4">
+    <!-- HEADER -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2>Support & Help</h2>
+        <a asp-action="Index" asp-controller="EmployeeDashboard" class="btn btn-outline-secondary btn-sm">Back to Dashboard</a>
+    </div>
+
+    <!-- INTRODUCTORY TEXT -->
+    <div class="alert alert-info">
+        <strong>Need assistance?</strong> If you're experiencing issues with your verification, uploading documents, or navigating the system, please review the tips below or submit a support request. Our admin team will respond shortly.
+
+        <br /><br />
+        <span class="text-muted">Your request will be sent directly to the admin team and tracked under your employee profile.</span>
+    </div>
+
+    <!-- COMMON ISSUES -->
+    <div class="card mb-4 shadow-sm">
+        <div class="card-header bg-light">
+            <h5 class="mb-0">Common Employee Issues & Solutions</h5>
+        </div>
+        <div class="card-body">
+            <ul>
+                <li><strong>I can't upload documents:</strong> Try using a supported format (PDF, JPG, PNG) and ensure your file is under 10MB.</li>
+                <li><strongMy verification status is stuck:</strong> Make sure you've submitted all required forms and documents.</li>
+                <li><strong>I submitted incorrect details:</strong> You can resubmit your verification form from the dashboard.</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- SUPPORT FORM -->
+    <div class="card shadow-sm">
+        <div class="card-header bg-light">
+            <h5 class="mb-0">Submit a Support Request</h5>
+        </div>
+        <div class="card-body">
+            <form asp-action="Support" method="post">
+                <div class="mb-3">
+                    <label for="Message" class="form-label">Your Message</label>
+                    <textarea asp-for="Message" class="form-control" rows="5" placeholder="Describe your issue clearly..."></textarea>
+                    <span asp-validation-for="Message" class="text-danger"></span>
+                </div>
+                <button type="submit" class="btn btn-primary">Submit Request</button>
+            </form>
+
+            @if (TempData["Success"] != null)
+            {
+                <div class="alert alert-success mt-3">@TempData["Success"]</div>
+            }
+            @if (TempData["Error"] != null)
+            {
+                <div class="alert alert-danger mt-3">@TempData["Error"]</div>
+            }
+        </div>
+    </div>
+
+</div>

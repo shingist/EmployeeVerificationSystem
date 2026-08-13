@@ -1,0 +1,142 @@
+﻿@using System.Security.Claims
+@{
+    ViewData["Title"] = "Admin Dashboard";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    var name = User.FindFirst("Name")?.Value ?? "";
+    var surname = User.FindFirst("Surname")?.Value ?? "";
+    var role = User.FindFirst(ClaimTypes.Role)?.Value ?? "Admin";
+    var email = User.Identity?.Name ?? "";
+}
+
+<div class="container mt-4">
+    <!-- HEADER -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2>Admin Dashboard</h2>
+        <div>
+            <span class="fw-bold">@name @surname</span>
+            <span class="text-muted">| @role</span>
+            <form asp-action="Logout" asp-controller="Account" method="post" class="d-inline">
+                <button type="submit" class="btn btn-outline-danger btn-sm ms-2">Sign Out</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ALERT -->
+    <div class="alert alert-warning">
+        <strong>Urgent attention required:</strong> notification requires response.
+    </div>
+
+    <!-- WELCOME -->
+    <div class="mb-4">
+        <h4>Welcome back, @name @surname!</h4>
+        <p class="text-muted">
+            System administrator control panel for the Employee Verification System.
+        </p>
+    </div>
+
+    <!-- DASHBOARD STATS -->
+    <div class="row text-center mb-4">
+        <div class="col-md-3">
+            <div class="card border-primary shadow-sm">
+                <div class="card-body">
+                    <h5>Total Verifications</h5>
+                    <p class="display-6">@ViewBag.TotalVerifications</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-success shadow-sm">
+                <div class="card-body">
+                    <h5>Approved Verifications</h5>
+                    <p class="display-6">@ViewBag.ApprovedVerifications</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-danger shadow-sm">
+                <div class="card-body">
+                    <h5>Rejected Verifications</h5>
+                    <p class="display-6">@ViewBag.RejectedVerifications</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-dark shadow-sm">
+                <div class="card-body">
+                    <h5>Total Users</h5>
+                    <p class="display-6">@ViewBag.TotalUsers</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- QUICK ACTIONS -->
+    <h5 class="mb-3">Quick Actions</h5>
+    <div class="row mb-4">
+        <div class="col-md-3 mb-2">
+            <a asp-action="UserManagement" asp-controller="Admin" class="btn btn-danger w-100">User Management</a>
+        </div>
+        <div class="col-md-3 mb-2">
+            <a asp-action="VerificationManagement" asp-controller="Admin" class="btn btn-success w-100">Verification Management</a>
+        </div>
+        <div class="col-md-3 mb-2">
+            <a asp-action="SystemSettings" asp-controller="Admin" class="btn btn-secondary w-100">System Settings</a>
+        </div>
+        <div class="col-md-3 mb-2">
+            <a asp-action="SupportRequests" asp-controller="Admin" class="btn btn-dark w-100">Support Requests</a>
+        </div>
+        <div class="col-md-3 mb-2">
+            <a asp-action="AuditLogs" asp-controller="Admin" class="btn btn-warning w-100">Audit Trail</a>
+        </div>
+        <div class="col-md-3 mb-2">
+            <a asp-action="DocumentVerification" asp-controller="Admin" class="btn btn-info w-100">Document Verification</a>
+        </div>
+        <div class="col-md-3 mb-2">
+            <a asp-action="SystemAnalytics" asp-controller="Admin" class="btn btn-primary w-100">System Analytics</a>
+        </div>
+        <div class="col-md-3 mb-2">
+            <a asp-action="NotificationManagement" asp-controller="Admin" class="btn btn-outline-danger w-100">Notification Management</a>
+        </div>
+    </div>
+
+    <!-- SYSTEM PERFORMANCE -->
+    <div class="card mb-4 shadow-sm">
+        <div class="card-header bg-light">
+            <h5 class="mb-0">System Performance</h5>
+            <small class="text-muted">Live metrics based on Firestore data</small>
+        </div>
+        <div class="card-body">
+            <p><strong>Verifications Rate:</strong> @ViewBag.VerificationRate%</p>
+            <p><strong>System Uptime:</strong> 99.9%</p> <!-- You can make this dynamic later -->
+            <p><strong>Average Processing Time:</strong> @ViewBag.AvgProcessingTime days</p>
+            <p><strong>Active Administrators:</strong> @ViewBag.ActiveAdmins.Count</p>
+            <ul>
+                @foreach (var admin in ViewBag.ActiveAdmins as List<string>)
+                {
+                    <li>@admin</li>
+                }
+            </ul>
+        </div>
+    </div>
+
+
+    <!-- FOOTER -->
+    <footer class="text-center mt-5">
+        <hr />
+        <p>
+            <strong>@name @surname</strong><br />
+            <span class="text-muted">@role</span><br />
+            <span class="text-muted">@email</span>
+        </p>
+        <form asp-action="Logout" asp-controller="Account" method="post">
+            <button type="submit" class="btn btn-outline-danger btn-sm">Sign Out</button>
+        </form>
+        <p class="mt-2 text-muted">
+            © @DateTime.Now.Year - National Treasury, Republic of South Africa<br />
+            This system is for authorized personnel only.
+        </p>
+        <a href="#">Privacy Policy</a> | <a href="#">Contact Us</a>
+    </footer>
+</div>

@@ -1,0 +1,61 @@
+﻿@using System.Security.Claims
+@{
+    ViewData["Title"] = "System Settings & Security";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    var name = User.FindFirst("Name")?.Value ?? "";
+    var surname = User.FindFirst("Surname")?.Value ?? "";
+    var role = User.FindFirst(ClaimTypes.Role)?.Value ?? "Administrator";
+}
+
+<div class="container mt-4">
+    <!-- HEADER -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2>System Settings & Security</h2>
+        <div>
+            <span class="fw-bold">@name @surname</span>
+            <span class="text-muted">| @role</span>
+            <a asp-action="Index" asp-controller="AdminDashboard" class="btn btn-outline-secondary btn-sm ms-3">Back to Dashboard</a>
+            <form asp-action="Logout" asp-controller="Account" method="post" class="d-inline ms-2">
+                <button type="submit" class="btn btn-outline-danger btn-sm">Sign Out</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- SECURITY NOTICE -->
+    <div class="alert alert-warning">
+        <strong>Security Notice:</strong> Changes to system settings affect all users. Ensure you have proper authorization before making modifications.
+    </div>
+
+    <!-- TABS -->
+    <ul class="nav nav-tabs mb-4">
+        <li class="nav-item"><a class="nav-link active" href="#">Security</a></li>
+        <li class="nav-item"><a class="nav-link" href="#">Notifications</a></li>
+        <li class="nav-item"><a class="nav-link" href="#">System Config</a></li>
+        <li class="nav-item"><a class="nav-link" href="#">Permissions</a></li>
+    </ul>
+
+    <!-- PASSWORD MANAGEMENT FORM -->
+    <div class="card shadow-sm">
+        <div class="card-header bg-light">
+            <h5 class="mb-0">Password Management</h5>
+        </div>
+        <div class="card-body">
+            <form method="post" asp-action="ChangePassword" asp-controller="Admin">
+                <div class="mb-3">
+                    <label for="CurrentPassword" class="form-label">Current Password</label>
+                    <input type="password" class="form-control" id="CurrentPassword" name="CurrentPassword" required />
+                </div>
+                <div class="mb-3">
+                    <label for="NewPassword" class="form-label">New Password</label>
+                    <input type="password" class="form-control" id="NewPassword" name="NewPassword" required />
+                </div>
+                <div class="mb-3">
+                    <label for="ConfirmPassword" class="form-label">Confirm Password</label>
+                    <input type="password" class="form-control" id="ConfirmPassword" name="ConfirmPassword" required />
+                </div>
+                <button type="submit" class="btn btn-dark">Change password</button>
+            </form>
+        </div>
+    </div>
+</div>

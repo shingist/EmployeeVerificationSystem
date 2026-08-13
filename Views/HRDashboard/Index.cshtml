@@ -1,0 +1,123 @@
+﻿@using System.Security.Claims
+@{
+    ViewData["Title"] = "HR Dashboard";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    var name = User.FindFirst("Name")?.Value ?? "";
+    var surname = User.FindFirst("Surname")?.Value ?? "";
+    var role = User.FindFirst(ClaimTypes.Role)?.Value ?? "HR";
+    var email = User.Identity?.Name ?? "";
+}
+<div class="container mt-4">
+    <!-- HEADER -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2>HR Dashboard</h2>
+        <div>
+            <span class="fw-bold">@name @surname</span>
+            <span class="text-muted">| @role</span>
+            <form asp-action="Logout" asp-controller="Account" method="post" class="d-inline">
+                <button type="submit" class="btn btn-outline-danger btn-sm ms-2">Sign Out</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ALERT -->
+    <div class="alert alert-warning">
+        <strong>Urgent system notifications</strong> require attention.
+    </div>
+
+    <!-- WELCOME -->
+    <div class="mb-4">
+        <h4>Welcome back, @name @surname!</h4>
+        <p class="text-muted">
+            Employee verification control panel for the Employee Verification System.
+        </p>
+    </div>
+
+    <!-- HR STATS -->
+    <div class="row text-center mb-4">
+        <div class="col-md-4">
+            <div class="card border-danger shadow-sm">
+                <div class="card-body">
+                    <h5>New</h5>
+                    <p class="display-6">@ViewBag.NewCount</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-warning shadow-sm">
+                <div class="card-body">
+                    <h5>In Progress</h5>
+                    <p class="display-6">@ViewBag.InProgressCount</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-info shadow-sm">
+                <div class="card-body">
+                    <h5>Total</h5>
+                    <p class="display-6">@ViewBag.TotalCount</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- QUICK ACTIONS -->
+    <h5 class="mb-3">Quick Actions</h5>
+    <div class="row mb-4">
+        <div class="col-md-4 mb-2">
+            <a asp-action="Notifications" asp-controller="HR" class="btn btn-success w-100">View Notifications</a>
+        </div>
+        <div class="col-md-4 mb-2">
+            <a asp-action="DocumentVerification" asp-controller="HR" class="btn btn-danger w-100">Document Verification</a>
+        </div>
+        <div class="col-md-4 mb-2">
+            <a asp-action="VerifyEmployees" asp-controller="HR" class="btn btn-primary w-100">Verify Employee Records</a>
+        </div>
+
+        <div class="col-md-4 mb-2">
+            <a asp-action="SystemPerformance" asp-controller="HR" class="btn btn-info w-100">View System Performance</a>
+        </div>
+        <div class="col-md-4 mb-2">
+            <a asp-action="Support" asp-controller="HR" class="btn btn-warning w-100">Submit Support Request</a>
+        </div>
+        <div class="col-md-4 mb-2">
+            <a asp-action="VerificationLogs" asp-controller="HR"
+               class="btn btn-purple w-100" style="background-color:#6f42c1; color:white;">View Verification Logs</a>
+        </div>
+    </div>
+
+    <!-- SYSTEM PERFORMANCE -->
+    <div class="card mb-4 shadow-sm">
+        <div class="card-header bg-light">
+            <h5 class="mb-0">System Performance</h5>
+            <small class="text-muted">Verification Metrics</small>
+        </div>
+        <div class="card-body">
+            <p><strong>Verification Rate:</strong> @ViewBag.VerificationRate%</p>
+            <p><strong>System Uptime:</strong> @ViewBag.SystemUptime</p>
+            <p><strong>Avg. Processing Time:</strong> @ViewBag.AvgProcessingTime days</p>
+            <p><strong>Active Administrators:</strong> @ViewBag.ActiveAdmins</p>
+        </div>
+    </div>
+
+
+    <!-- FOOTER -->
+    <footer class="text-center mt-5">
+        <hr />
+        <p>
+            <strong>@name @surname</strong><br />
+            <span class="text-muted">@role</span><br />
+            <span class="text-muted">@email</span>
+        </p>
+        <form asp-action="Logout" asp-controller="Account" method="post">
+            <button type="submit" class="btn btn-outline-danger btn-sm">Sign Out</button>
+        </form>
+        <p class="mt-2 text-muted">
+            © @DateTime.Now.Year - National Treasury, Republic of South Africa<br />
+            This system is for authorized personnel only.
+        </p>
+        <a href="#">Privacy Policy</a> | <a href="#">Contact Us</a>
+    </footer>
+</div>

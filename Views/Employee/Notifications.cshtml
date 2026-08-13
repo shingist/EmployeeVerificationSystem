@@ -1,0 +1,103 @@
+﻿@model List<Dictionary<string, object>>
+
+@{
+    ViewData["Title"] = "Notifications & Alerts";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    var name = User.FindFirst("Name")?.Value ?? "";
+    var surname = User.FindFirst("Surname")?.Value ?? "";
+    var employeeNumber = User.FindFirst("EmployeeNumber")?.Value ?? "";
+}
+
+<div class="container mt-4">
+    <!-- HEADER -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2>Notifications & Alerts</h2>
+        <div>
+            <span class="fw-bold">@name @surname</span>
+            <span class="text-muted">| Employee @employeeNumber</span>
+            <a asp-action="Index" asp-controller="EmployeeDashboard" class="btn btn-outline-secondary btn-sm ms-3">Back to Dashboard</a>
+            <form asp-action="Logout" asp-controller="Account" method="post" class="d-inline ms-2">
+                <button type="submit" class="btn btn-outline-danger btn-sm">Sign Out</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MAIN PANEL -->
+    <div class="mb-4">
+        <h4>Your Notifications</h4>
+        <p class="text-muted">Stay updated on your verification progress</p>
+    </div>
+
+    @if (Model != null && Model.Any())
+    {
+        var urgentCount = Model.Count(n => n.ContainsKey("status") && n["status"]?.ToString()?.ToLower() == "urgent");
+        var unreadCount = Model.Count(n => n.ContainsKey("read") && !(bool)n["read"]);
+        var documentCount = Model.Count(n => n.ContainsKey("category") && n["category"]?.ToString()?.ToLower() == "document");
+
+        <!-- ALERTS -->
+        @if (urgentCount > 0)
+        {
+            <div class="alert alert-danger">
+                <strong>Urgent Notification:</strong> You have @urgentCount urgent notification(s) that need immediate attention.
+            </div>
+        }
+        @if (unreadCount > 0)
+        {
+            <div class="alert alert-warning">
+                <strong>Notification(s) require your action.</strong>
+            </div>
+        }
+
+        <!-- TABS -->
+        <ul class="nav nav-tabs mb-3">
+            <li class="nav-item"><a class="nav-link active" href="#">All (@Model.Count)</a></li>
+            <li class="nav-item"><a class="nav-link" href="#">Unread (@unreadCount)</a></li>
+            <li class="nav-item"><a class="nav-link" href="#">Urgent (@urgentCount)</a></li>
+            <li class="nav-item"><a class="nav-link" href="#">Documents (@documentCount)</a></li>
+        </ul>
+
+        <!-- NOTIFICATIONS LIST -->
+        @foreach (var note in Model)
+        {
+            var message = note.GetValueOrDefault("message")?.ToString() ?? "No message";
+            var sender = note.GetValueOrDefault("from")?.ToString() ?? "System";
+            var status = note.GetValueOrDefault("status")?.ToString()?.ToLower() ?? "info";
+            var category = note.GetValueOrDefault("category")?.ToString() ?? "";
+            var timestamp = note.GetValueOrDefault("timestamp") is Google.Cloud.Firestore.Timestamp ts ? ts.ToDateTime().ToString("MMM dd, yyyy HH:mm") : "Unknown";
+            var isRead = note.ContainsKey("read") && (bool)note["read"];
+            var id = note.GetValueOrDefault("id")?.ToString() ?? Guid.NewGuid().ToString();
+
+            var borderClass = status == "urgent" ? "border-danger" : status == "success" ? "border-success" : "border-info";
+            var headerClass = status == "urgent" ? "bg-danger text-white" : status == "success" ? "bg-success text-white" : "bg-info text-white";
+            var badgeClass = status == "urgent" ? "bg-light text-danger" : status == "success" ? "bg-light text-success" : "bg-light text-info";
+            var badgeLabel = status == "urgent" ? "Urgent" : status == "success" ? "Success" : "Info";
+
+            <div class="card mb-3 @borderClass">
+                <div class="card-header @headerClass d-flex justify-content-between align-items-center">
+                    <strong>@sender</strong>
+                    <span class="badge @badgeClass">@badgeLabel</span>
+                </div>
+                <div class="card-body">
+                    <p>@message</p>
+                    @if (!string.IsNullOrEmpty(category))
+                    {
+                        <p><strong>Category:</strong> @category</p>
+                    }
+                    <small class="text-muted">Received: @timestamp</small>
+                    <div class="d-flex justify-content-between align-items-center mt-2">
+                        <button class="btn btn-outline-dark btn-sm">Mark as Read</button>
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="notifyToggle_@id">
+                            <label class="form-check-label" for="notifyToggle_@id">Notify me</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    }
+    else
+    {
+        <div class="alert alert-info">🎉 No notifications yet.</div>
+    }
+</div>

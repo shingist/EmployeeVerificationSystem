@@ -1,0 +1,75 @@
+﻿@model EmployeeVerificationSystem.Models.LoginViewModel
+
+@{
+    ViewData["Title"] = "Sign In";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container mt-5 mb-4">
+    <div class="row align-items-center justify-content-center">
+        <div class="col-md-2 col-12 text-center text-md-end mb-3 mb-md-0">
+            <img src="~/images/user-icon.jpeg" alt="User Icon" class="img-fluid rounded-circle" style="max-width: 80px; height: auto;" />
+        </div>
+        <div class="col-md-6 col-12 text-center text-md-start">
+            <h1 class="fw-bold mb-1">National Treasury</h1>
+            <h6 class="mb-1">Republic of South Africa</h6>
+            <h4 class="fw-semibold">Employee Verification System</h4>
+        </div>
+    </div>
+</div>
+
+<div class="d-flex justify-content-center mb-5">
+    <div class="card p-4 shadow-sm" style="max-width: 500px; width: 100%; border: 2px solid #000000;">
+        <h5 class="fw-bold mb-3 text-center">Sign In</h5>
+        <p class="text-muted text-center mb-4">Please enter your credentials to access the verification system.</p>
+
+        <form asp-action="Login" method="post">
+            <div class="mb-3">
+                <label asp-for="Email" class="form-label"></label>
+                <input asp-for="Email" class="form-control" />
+                <span asp-validation-for="Email" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Password" class="form-label"></label>
+                <input asp-for="Password" class="form-control" type="password" />
+                <span asp-validation-for="Password" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Role" class="form-label"></label>
+                <select asp-for="Role" class="form-select">
+                    <option selected disabled>Choose your role</option>
+                    <option value="Employee">Employee</option>
+                    <option value="HR">HR</option>
+                    <option value="Admin">Admin</option>
+                </select>
+                <span asp-validation-for="Role" class="text-danger"></span>
+            </div>
+
+            <div class="mt-4">
+                <button type="submit" class="btn btn-dark text-white w-100">Sign In</button>
+            </div>
+
+            <div class="mt-3 text-center">
+                <a href="#" class="text-decoration-none text-success fw-bold">Forgot Password?</a>
+            </div>
+
+            <div class="mt-2 text-center">
+                <span>Don't have an account?</span>
+                <a asp-controller="Account" asp-action="Register" class="text-success fw-bold">Register here</a>
+            </div>
+        </form>
+
+        @if (ViewBag.Error != null)
+        {
+            <p class="text-danger text-center mt-3">@ViewBag.Error</p>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

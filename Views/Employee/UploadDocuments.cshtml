@@ -1,0 +1,184 @@
+﻿@{
+    ViewData["Title"] = "Document Upload";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    var name = User.FindFirst("Name")?.Value ?? "";
+    var surname = User.FindFirst("Surname")?.Value ?? "";
+    var employeeNumber = User.FindFirst("EmployeeNumber")?.Value ?? "";
+    var email = User.Identity?.Name ?? "";
+
+    var idDoc = ViewBag.IdDocument as Dictionary<string, object>;
+    var contractDoc = ViewBag.EmploymentContract as Dictionary<string, object>;
+
+    string idStatus = idDoc?["status"]?.ToString() ?? "Not Uploaded";
+    string idFileName = idDoc?["fileName"]?.ToString() ?? "";
+    string idFeedback = idDoc?["feedback"]?.ToString() ?? "No feedback yet.";
+    string idUploadDate = idDoc?["uploadDate"] is Google.Cloud.Firestore.Timestamp ts1 ? ts1.ToDateTime().ToString("yyyy-MM-dd") : "";
+
+    string contractStatus = contractDoc?["status"]?.ToString() ?? "Not Uploaded";
+    string contractFileName = contractDoc?["fileName"]?.ToString() ?? "";
+    string contractFeedback = contractDoc?["feedback"]?.ToString() ?? "No feedback yet.";
+    string contractUploadDate = contractDoc?["uploadDate"] is Google.Cloud.Firestore.Timestamp ts2 ? ts2.ToDateTime().ToString("yyyy-MM-dd") : "";
+}
+
+@functions {
+    string GetStatusBadge(string status) => status == "Uploaded" ? "bg-success" : "bg-dark";
+    string GetFileName(Dictionary<string, object> doc) => doc?["fileName"]?.ToString() ?? "";
+    string GetFeedback(Dictionary<string, object> doc) => doc?["feedback"]?.ToString() ?? "No feedback yet.";
+    string GetUploadDate(Dictionary<string, object> doc) =>
+    doc?["uploadDate"] is Google.Cloud.Firestore.Timestamp ts ? ts.ToDateTime().ToString("yyyy-MM-dd") : "";
+}
+
+@{
+    var proofDoc = ViewBag.ProofOfResidence as Dictionary<string, object>;
+    var transcriptDoc = ViewBag.AcademicTranscript as Dictionary<string, object>;
+    var certDoc = ViewBag.Certificates as Dictionary<string, object>;
+}
+
+<div class="container mt-4">
+    <!-- HEADER -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2>Document Upload</h2>
+        <div>
+            <span class="fw-bold">@name @surname</span>
+            <span class="text-muted">| Employee @employeeNumber</span>
+            <a asp-action="Index" asp-controller="EmployeeDashboard" class="btn btn-outline-secondary btn-sm ms-3">Back to Dashboard</a>
+            <form asp-action="Logout" asp-controller="Account" method="post" class="d-inline">
+                <button type="submit" class="btn btn-outline-danger btn-sm ms-2">Sign Out</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- UPLOAD GUIDELINES -->
+    <div class="alert alert-warning">
+        <strong>Upload Guidelines:</strong> Allowed file types: PDF, PNG, JPG, JPEG, DOCX. Max size: 5MB.
+    </div>
+
+    <!-- REQUIRED DOCUMENTS SECTION -->
+    <div class="card mb-4 shadow-sm">
+        <div class="card-header bg-light d-flex justify-content-between align-items-center">
+            <strong>Required Documents</strong>
+            <span class="badge @(idStatus == "Verified" ? "bg-success" : "bg-dark")">@idStatus</span>
+        </div>
+        <div class="card-body">
+            <p><strong>Document Type:</strong> Copy of South African ID or Passport</p>
+            <p><strong>File Name:</strong> @idFileName</p>
+            <p><strong>Upload Date:</strong> @idUploadDate</p>
+            <p><strong>Feedback:</strong> @idFeedback</p>
+            <div class="d-flex gap-2">
+                <form method="post" enctype="multipart/form-data" asp-action="UploadIdDocument">
+                    <input type="file" name="idDocument" class="form-control mb-2" />
+                    <button type="submit" class="btn btn-success btn-sm">Upload</button>
+                </form>
+               
+            </div>
+        </div>
+    </div>
+
+    <!-- EMPLOYMENT CONTRACT SECTION -->
+    <div class="card mb-4 shadow-sm">
+        <div class="card-header bg-light d-flex justify-content-between align-items-center">
+            <strong>Employment Contract</strong>
+            <span class="badge @(contractStatus == "Uploaded" ? "bg-success" : "bg-dark")">@contractStatus</span>
+        </div>
+        <div class="card-body">
+            @if (contractStatus == "Uploaded")
+            {
+                <p><strong>File Name:</strong> @contractFileName</p>
+                <p><strong>Upload Date:</strong> @contractUploadDate</p>
+                <p><strong>Feedback:</strong> @contractFeedback</p>
+                <div class="d-flex gap-2">
+                    <form method="post" enctype="multipart/form-data" asp-action="UploadEmploymentContract">
+                        <input type="file" name="employmentContract" class="form-control mb-2" />
+                        <button type="submit" class="btn btn-outline-primary btn-sm">Upload</button>
+                    </form>
+                    
+                </div>
+            }
+            else
+            {
+                <p>Signed employment agreement</p>
+                <form method="post" enctype="multipart/form-data" asp-action="UploadEmploymentContract">
+                    <input type="file" name="employmentContract" class="form-control mb-2" />
+                    <button type="submit" class="btn btn-success btn-sm">Upload</button>
+                </form>
+            }
+        </div>
+    </div>
+ 
+
+    <!-- PROOF OF RESIDENCE -->
+    <div class="card mb-4 shadow-sm">
+        <div class="card-header bg-light d-flex justify-content-between align-items-center">
+            <strong>Proof of Residence</strong>
+            <span class="badge @GetStatusBadge(proofDoc?["status"]?.ToString() ?? "Not Uploaded")">@proofDoc?["status"] ?? "Not Uploaded"</span>
+        </div>
+        <div class="card-body">
+            <p><strong>File Name:</strong> @GetFileName(proofDoc)</p>
+            <p><strong>Upload Date:</strong> @GetUploadDate(proofDoc)</p>
+            <p><strong>Feedback:</strong> @GetFeedback(proofDoc)</p>
+            <div class="d-flex gap-2">
+                <form method="post" enctype="multipart/form-data" asp-action="UploadProofOfResidence">
+                    <input type="file" name="proofOfResidence" class="form-control mb-2" />
+                    <button type="submit" class="btn btn-success btn-sm">Upload</button>
+                </form>
+              
+            </div>
+        </div>
+    </div>
+
+
+    <!-- ACADEMIC TRANSCRIPTS -->
+    <div class="card mb-4 shadow-sm">
+        <div class="card-header bg-light d-flex justify-content-between align-items-center">
+            <strong>Academic Transcripts</strong>
+            <span class="badge @GetStatusBadge(transcriptDoc?["status"]?.ToString() ?? "Not Uploaded")">@transcriptDoc?["status"] ?? "Not Uploaded"</span>
+        </div>
+        <div class="card-body">
+            <p><strong>File Name:</strong> @GetFileName(transcriptDoc)</p>
+            <p><strong>Upload Date:</strong> @GetUploadDate(transcriptDoc)</p>
+            <p><strong>Feedback:</strong> @GetFeedback(transcriptDoc)</p>
+            <form method="post" enctype="multipart/form-data" asp-action="UploadAcademicTranscript">
+                <input type="file" name="academicTranscript" class="form-control mb-2" />
+                <button type="submit" class="btn btn-success btn-sm">Upload</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- CERTIFICATES -->
+    <div class="card mb-4 shadow-sm">
+        <div class="card-header bg-light d-flex justify-content-between align-items-center">
+            <strong>Certificates</strong>
+            <span class="badge @GetStatusBadge(certDoc?["status"]?.ToString() ?? "Not Uploaded")">@certDoc?["status"] ?? "Not Uploaded"</span>
+        </div>
+        <div class="card-body">
+            <p><strong>File Name:</strong> @GetFileName(certDoc)</p>
+            <p><strong>Upload Date:</strong> @GetUploadDate(certDoc)</p>
+            <p><strong>Feedback:</strong> @GetFeedback(certDoc)</p>
+            <form method="post" enctype="multipart/form-data" asp-action="UploadCertificates">
+                <input type="file" name="certificates" class="form-control mb-2" />
+                <button type="submit" class="btn btn-success btn-sm">Upload</button>
+            </form>
+        </div>
+    </div>
+
+
+
+    <!-- FOOTER -->
+    <footer class="text-center mt-5">
+        <hr />
+        <p>
+            <strong>@name @surname</strong><br />
+            <span class="text-muted">Employee @employeeNumber</span><br />
+            <span class="text-muted">@email</span>
+        </p>
+        <form asp-action="Logout" asp-controller="Account" method="post">
+            <button type="submit" class="btn btn-outline-danger btn-sm">Sign Out</button>
+        </form>
+        <p class="mt-2 text-muted">
+            © @DateTime.Now.Year - National Treasury, Republic of South Africa<br />
+            This system is for authorized personnel only.
+        </p>
+        <a href="#">Privacy Policy</a> | <a href="#">Contact Us</a>
+    </footer>
+</div>

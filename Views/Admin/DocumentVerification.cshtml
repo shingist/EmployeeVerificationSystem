@@ -1,0 +1,68 @@
+﻿@model List<EmployeeVerificationSystem.Models.UploadedDocumentViewModel>
+@using System.Security.Claims
+
+@{
+    ViewData["Title"] = "Document Verification Center";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    var name = User.FindFirst("Name")?.Value ?? "";
+    var surname = User.FindFirst("Surname")?.Value ?? "";
+    var role = User.FindFirst(ClaimTypes.Role)?.Value ?? "Administrator";
+}
+
+<div class="container mt-4">
+    <!-- HEADER -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2>Document Verification Center</h2>
+        <div>
+            <span class="fw-bold">@name @surname</span>
+            <span class="text-muted">| @role</span>
+            <a asp-action="Index" asp-controller="AdminDashboard" class="btn btn-outline-secondary btn-sm ms-3">Back to Dashboard</a>
+            <form asp-action="Logout" asp-controller="Account" method="post" class="d-inline ms-2">
+                <button type="submit" class="btn btn-outline-danger btn-sm">Sign Out</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="alert alert-warning">
+        <strong>Third-party verification(s)</strong> require immediate attention.
+    </div>
+
+    <!-- DOCUMENT TABLE -->
+    <div class="table-responsive">
+        <table class="table table-bordered table-striped">
+            <thead class="table-light">
+                <tr>
+                    <th>Uploaded By</th>
+                    <th>Document Type</th>
+                    <th>File Name</th>
+                    <th>Upload Date</th>
+                    <th>Status</th>
+                    <th>Feedback</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model != null && Model.Any())
+                {
+                    foreach (var doc in Model)
+                    {
+                        var badgeClass = doc.Status == "Uploaded" ? "bg-success" : "bg-secondary";
+
+                        <tr>
+                            <td>@doc.UploadedBy</td>
+                            <td>@doc.DocumentType</td>
+                            <td>@doc.FileName</td>
+                            <td>@doc.UploadDate</td>
+                            <td><span class="badge @badgeClass">@doc.Status</span></td>
+                            <td>@doc.Feedback</td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr><td colspan="6" class="text-center">No documents found.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

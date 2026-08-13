@@ -1,0 +1,52 @@
+﻿@model EmployeeVerificationViewModel
+@using System.Security.Claims
+
+@{
+    ViewData["Title"] = "Verification Details";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    var name = User.FindFirst("Name")?.Value ?? "";
+    var surname = User.FindFirst("Surname")?.Value ?? "";
+    var role = User.FindFirst(ClaimTypes.Role)?.Value ?? "Administrator";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2>Verification Details</h2>
+        <div>
+            <span class="fw-bold">@name @surname</span>
+            <span class="text-muted">| @role</span>
+            <a asp-action="VerificationManagement" asp-controller="Admin" class="btn btn-outline-secondary btn-sm ms-3">Back</a>
+        </div>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-body">
+            <h5>@Model.fullName</h5>
+            <p><strong>ID Number:</strong> @Model.idNumber</p>
+            <p><strong>UID Number:</strong> @Model.employeeUid</p>
+            <p><strong>Department:</strong> @Model.department</p>
+            <p><strong>Position:</strong> @Model.position</p>
+            <p><strong>Submitted:</strong> @(Model.submittedAt?.ToString("yyyy-MM-dd") ?? "N/A")</p>
+            <p><strong>Status:</strong> <span class="badge bg-secondary">@Model.status</span></p>
+        </div>
+    </div>
+
+    <div class="d-flex gap-2">
+        <form asp-action="ApproveRequest" asp-controller="Admin" method="post">
+            <input type="hidden" name="uid" value="@Model.employeeUid" />
+            <button type="submit" class="btn btn-success">Approve</button>
+        </form>
+
+        <form asp-action="RejectRequest" asp-controller="Admin" method="post">
+            <input type="hidden" name="uid" value="@Model.employeeUid" />
+            <button type="submit" class="btn btn-danger">Reject</button>
+        </form>
+
+
+        <form asp-action="RequestDocuments" asp-controller="Admin" method="post">
+            <input type="hidden" name="uid" value="@Model.employeeUid" />
+            <button type="submit" class="btn btn-warning">Request Documents</button>
+        </form>
+    </div>
+</div>

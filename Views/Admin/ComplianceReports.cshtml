@@ -1,0 +1,36 @@
+﻿@model List<EmployeeVerificationSystem.Models.EmployeeVerificationViewModel>
+@{
+    ViewData["Title"] = "Compliance Reports";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container mt-4">
+    <h2>Compliance Reports</h2>
+    <p class="text-muted">Overview of verification compliance across departments.</p>
+
+    <table class="table table-bordered table-striped">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>UID</th>
+                <th>Department</th>
+                <th>Position</th>
+                <th>Status</th>
+                <th>Submitted</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var v in Model)
+            {
+                <tr>
+                    <td>@v.fullName</td>
+                    <td>@v.employeeUid</td>
+                    <td>@v.department</td>
+                    <td>@v.position</td>
+                    <td>@v.status</td>
+                    <td>@(v.submittedAt?.ToString("yyyy-MM-dd") ?? "N/A")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

@@ -1,0 +1,69 @@
+﻿@model List<EmployeeVerificationSystem.Models.SupportRequest>
+@using System.Security.Claims
+
+@{
+    ViewData["Title"] = "Support Requests";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    var name = User.FindFirst("Name")?.Value ?? "";
+    var surname = User.FindFirst("Surname")?.Value ?? "";
+    var role = User.FindFirst(ClaimTypes.Role)?.Value ?? "Administrator";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2>Support Requests</h2>
+        <div>
+            <span class="fw-bold">@name @surname</span>
+            <span class="text-muted">| @role</span>
+            <a asp-action="Index" asp-controller="AdminDashboard" class="btn btn-outline-secondary btn-sm ms-3">Back to Dashboard</a>
+            <form asp-action="Logout" asp-controller="Account" method="post" class="d-inline ms-2">
+                <button type="submit" class="btn btn-outline-danger btn-sm">Sign Out</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="alert alert-info">Support requests submitted by HR or Employees are listed below.</div>
+
+    <table class="table table-bordered table-striped">
+        <thead class="table-light">
+            <tr>
+                <th>Submitted By</th>
+                <th>Role</th>
+                <th>Issue</th>
+                <th>Submitted On</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model != null && Model.Any())
+            {
+                foreach (var r in Model)
+                {
+                    var badgeClass = r.Status == "Resolved" ? "bg-success"
+                    : r.Status == "Open" ? "bg-warning text-dark"
+                    : "bg-secondary";
+
+                    <tr>
+                        <td>@r.Name</td>
+                        <td>@r.Role</td>
+                        <td>@r.Message</td>
+                        <td>@r.Timestamp</td>
+                        <td><span class="badge @badgeClass">@r.Status</span></td>
+                        <td>
+                            <a asp-action="ViewSupportRequest" asp-controller="Admin"
+                               asp-route-id="@r.Id" asp-route-collection="@r.CollectionName"
+                               class="btn btn-outline-primary btn-sm">Respond</a>
+
+                        </td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr><td colspan="6" class="text-center">No support requests found.</td></tr>
+            }
+        </tbody>
+    </table>
+</div>

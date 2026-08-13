@@ -1,0 +1,80 @@
+﻿@using System.Security.Claims
+@model List<EmployeeVerificationSystem.Models.AuditLogEntry>
+
+
+@{
+    ViewData["Title"] = "Audit Logs & Activity Monitoring";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    var name = User.FindFirst("Name")?.Value ?? "";
+    var surname = User.FindFirst("Surname")?.Value ?? "";
+    var role = User.FindFirst(ClaimTypes.Role)?.Value ?? "Administrator";
+    var logs = ViewBag.AuditLogs as List<dynamic>;
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2>Audit Logs & Activity Monitoring</h2>
+        <div>
+            <span class="fw-bold">@User.FindFirst("Name")?.Value @User.FindFirst("Surname")?.Value</span>
+            <span class="text-muted">| @User.FindFirst(ClaimTypes.Role)?.Value</span>
+            <a asp-action="Index" asp-controller="AdminDashboard" class="btn btn-outline-secondary btn-sm ms-3">Back to Dashboard</a>
+            <form asp-action="Logout" asp-controller="Account" method="post" class="d-inline ms-2">
+                <button type="submit" class="btn btn-outline-danger btn-sm">Sign Out</button>
+            </form>
+        </div>
+    </div>
+
+    <h5 class="mb-3">Verification Audit Logs</h5>
+
+    @if (TempData["Message"] != null)
+    {
+        <div class="alert alert-info">@TempData["Message"]</div>
+    }
+
+    @if (Model != null && Model.Any())
+    {
+        <div class="table-responsive">
+            <table class="table table-bordered table-striped">
+                <thead class="table-light">
+                    <tr>
+                        <th>Action</th>
+                        <th>Full Name</th>
+                        <th>Employee UID</th>
+                        <th>ID Number</th>
+                        <th>Email</th>
+                        <th>HR Email</th>
+                        <th>Status</th>
+                        <th>Timestamp</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var log in Model)
+                    {
+                        var badgeClass = log.Action.ToLower() switch
+                        {
+                            "approved" => "bg-success",
+                            "rejected" => "bg-danger",
+                            _ => "bg-warning"
+                        };
+
+                        <tr>
+                            <td><span class="badge @badgeClass">@log.Action</span></td>
+                            <td>@log.FullName</td>
+                            <td>@log.EmployeeId</td>
+                            <td>@log.IdNumber</td>
+                            <td>@log.EmployeeEmail</td>
+                            <td>@log.HrEmail</td>
+                            <td>@log.Status</td>
+                            <td>@log.Timestamp</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info">No audit logs found.</div>
+    }
+</div>

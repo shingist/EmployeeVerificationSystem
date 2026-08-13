@@ -1,0 +1,124 @@
+﻿@{
+    ViewData["Title"] = "Register";
+    var role = ViewBag.Role as string;
+}
+
+<div class="container mt-5">
+    <h2>@role Registration</h2>
+    <hr />
+
+    @if (ViewBag.Error != null)
+    {
+        <div class="alert alert-danger">@ViewBag.Error</div>
+    }
+    @if (ViewBag.Message != null)
+    {
+        <div class="alert alert-success">@ViewBag.Message</div>
+    }
+
+    <form asp-action="Register" method="post">
+        <input type="hidden" name="Role" value="@role" />
+
+        <!-- Common fields for all roles -->
+        <div class="form-group mb-3">
+            <label for="Name">Name</label>
+            <input name="Name" class="form-control" required />
+        </div>
+
+        <div class="form-group mb-3">
+            <label for="Surname">Surname</label>
+            <input name="Surname" class="form-control" required />
+        </div>
+
+        <div class="form-group mb-3">
+            <label for="SouthAfricanId">South African ID Number</label>
+            <input name="SouthAfricanId" class="form-control" pattern="[0-9]{13}" maxlength="13" required />
+            <small class="form-text text-muted">13-digit South African ID number</small>
+        </div>
+
+        <div class="form-group mb-3">
+            <label for="PhoneNumber">Phone Number</label>
+            <input name="PhoneNumber" class="form-control" pattern="[0-9+ ]{10,15}" required />
+        </div>
+
+        <div class="form-group mb-3">
+            <label>Email</label>
+            <input name="Email" type="email" class="form-control" required />
+        </div>
+
+        <div class="form-group mb-3">
+            <label>Password</label>
+            <input name="Password" type="password" class="form-control" required minlength="6" />
+        </div>
+
+        <div class="form-group mb-3">
+            <label>Confirm Password</label>
+            <input name="ConfirmPassword" type="password" class="form-control" required minlength="6" />
+        </div>
+
+        <!-- Role-specific sections -->
+        @if (role == "Employee")
+        {
+            <div class="form-group mb-3">
+                <label>Department</label>
+                <select name="Department" class="form-control" required>
+                    <option value="">-- Select Department --</option>
+                    <option>Budget Office</option>
+                    <option>Public Finance</option>
+                    <option>Economic Policy</option>
+                    <option>Asset and Liability Management</option>
+                    <option>Financial Accounting</option>
+                    <option>Supply Chain Management</option>
+                    <option>Intergovernmental Relations</option>
+                    <option>Tax Policy</option>
+                    <option>International Economic Policy</option>
+                    <option>Corporate Services</option>
+                    <option>Internal Audit</option>
+                    <option>Information Technology</option>
+                    <option>Human Resources</option>
+                    <option>Legal Services</option>
+                </select>
+            </div>
+
+            <div class="form-group mb-3">
+                <label>Position</label>
+                <select name="Position" class="form-control" required>
+                    <option value="">-- Select Position --</option>
+                    <option>Director</option>
+                    <option>Deputy Director</option>
+                    <option>Chief Financial Officer</option>
+                    <option>Financial Analyst</option>
+                    <option>Budget Analyst</option>
+                    <option>Supply Chain Officer</option>
+                    <option>Internal Auditor</option>
+                    <option>IT Systems Administrator</option>
+                    <option>HR Practitioner</option>
+                    <option>Legal Advisor</option>
+                    <option>Economist</option>
+                    <option>Tax Specialist</option>
+                    <option>Administrative Officer</option>
+                    <option>Senior Clerk</option>
+                    <option>Data Analyst</option>
+                    <option>Developer</option>
+                </select>
+            </div>
+        }
+     
+
+        <button type="submit" class="btn btn-primary mt-3 w-100">Register</button>
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        // Confirm password check before submit
+        document.querySelector("form").addEventListener("submit", function (e) {
+            const pass = document.querySelector("[name='Password']").value;
+            const confirm = document.querySelector("[name='ConfirmPassword']").value;
+            if (pass !== confirm) {
+                e.preventDefault();
+                alert("Passwords do not match!");
+            }
+        });
+    </script>
+}

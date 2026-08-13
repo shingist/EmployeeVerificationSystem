@@ -1,0 +1,28 @@
+﻿@{
+    ViewData["Title"] = "Select Role";
+}
+
+
+
+
+<div class="container mt-5 text-center">
+    <h2>Select your Role</h2>
+    <p class="text-muted">Please choose your role to continue registration</p>
+
+    <div class="d-flex justify-content-center gap-4 mt-4">
+        <form asp-controller="Account" asp-action="Register" method="get">
+            <input type="hidden" name="role" value="Employee" />
+            <button class="btn btn-primary btn-lg">Employee</button>
+        </form>
+
+        <form asp-controller="Account" asp-action="Register" method="get">
+            <input type="hidden" name="role" value="HR" />
+            <button class="btn btn-success btn-lg">HR Manager</button>
+        </form>
+
+        <form asp-controller="Account" asp-action="Register" method="get">
+            <input type="hidden" name="role" value="Admin" />
+            <button class="btn btn-warning btn-lg">Admin</button>
+        </form>
+    </div>
+</div>

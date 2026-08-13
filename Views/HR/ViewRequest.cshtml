@@ -1,0 +1,38 @@
+﻿@model EmployeeVerificationSystem.Models.EmployeeVerificationViewModel
+@{
+    ViewData["Title"] = "Verification Details";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container mt-4">
+   
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <h4>@Model.fullName</h4>
+            <p><strong>UID:</strong> @Model.employeeUid</p>
+            <p><strong>Department:</strong> @Model.department</p>
+            <p><strong>Position:</strong> @Model.position</p>
+            <p><strong>Submitted At:</strong> @(Model.submittedAt?.ToString("yyyy-MM-dd") ?? "N/A")</p>
+            <p>
+                <strong>Status:</strong>
+                @if (Model.status == "Approved")
+                {
+                    <span class="badge bg-success">Approved</span>
+                }
+                else if (Model.status == "Pending")
+                {
+                    <span class="badge bg-warning text-dark">Pending</span>
+                }
+                else if (Model.status == "Rejected")
+                {
+                    <span class="badge bg-danger">Rejected</span>
+                }
+                else
+                {
+                    <span class="badge bg-secondary">@Model.status</span>
+                }
+            </p>
+        </div>
+    </div>
+</div>

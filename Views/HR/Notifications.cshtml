@@ -1,0 +1,48 @@
+﻿@{
+    var notifications = ViewBag.Notifications as List<dynamic>;
+}
+
+@if (notifications != null && notifications.Any())
+{
+    foreach (var note in notifications)
+    {
+        var borderClass = note.Status.ToLower() switch
+        {
+            "urgent" => "border-danger",
+            "success" => "border-success",
+            _ => "border-info"
+        };
+
+        var headerClass = note.Status.ToLower() switch
+        {
+            "urgent" => "bg-danger text-white",
+            "success" => "bg-success text-white",
+            _ => "bg-info text-white"
+        };
+
+        var badgeClass = note.Status.ToLower() switch
+        {
+            "urgent" => "bg-light text-danger",
+            "success" => "bg-light text-success",
+            _ => "bg-light text-info"
+        };
+
+        <div class="card mb-3 @borderClass">
+            <div class="card-header @headerClass d-flex justify-content-between align-items-center">
+                <strong>@note.Title</strong>
+                <span class="badge @badgeClass">@note.Priority</span>
+            </div>
+            <div class="card-body">
+                <p><strong>Status:</strong> @note.Status</p>
+                <p><strong>Action:</strong> @note.Action</p>
+                <p>@note.Message</p>
+                <small class="text-muted">Received: @note.Timestamp</small>
+                <button class="btn btn-outline-dark btn-sm mt-2">Mark as Read</button>
+            </div>
+        </div>
+    }
+}
+else
+{
+    <div class="alert alert-info">No notifications found.</div>
+}

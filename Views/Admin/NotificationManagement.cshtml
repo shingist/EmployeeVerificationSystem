@@ -1,0 +1,86 @@
+﻿@model List<EmployeeVerificationSystem.Models.NotificationEntry>
+@using System.Security.Claims
+
+@{
+    ViewData["Title"] = "Notification Management";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    var name = User.FindFirst("Name")?.Value ?? "";
+    var surname = User.FindFirst("Surname")?.Value ?? "";
+    var role = User.FindFirst(ClaimTypes.Role)?.Value ?? "Administrator";
+}
+
+<div class="container mt-4">
+    <!-- HEADER -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2>Notification Management</h2>
+        <div>
+            <span class="fw-bold">@name @surname</span>
+            <span class="text-muted">| @role</span>
+            <a asp-action="Index" asp-controller="AdminDashboard" class="btn btn-outline-secondary btn-sm ms-3">Back to Dashboard</a>
+            <form asp-action="Logout" asp-controller="Account" method="post" class="d-inline ms-2">
+                <button type="submit" class="btn btn-outline-danger btn-sm">Sign Out</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ALERT -->
+    <div class="alert alert-warning">You can view all system notifications and send alerts to HR or Employees.</div>
+
+    <!-- SEND FORM -->
+    <form method="post" asp-action="SendNotification" asp-controller="Admin" class="mb-4">
+        <div class="row g-2">
+            <div class="col-md-4">
+                <select class="form-select" name="RecipientRole" required>
+                    <option value="">Send to...</option>
+                    <option value="Employee">Employee</option>
+                    <option value="HR">HR</option>
+                </select>
+            </div>
+            <div class="col-md-6">
+                <input type="text" name="Message" class="form-control" placeholder="Notification message..." required />
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100">Send</button>
+            </div>
+        </div>
+    </form>
+
+    <!-- NOTIFICATION TABLE -->
+    <table class="table table-bordered table-striped">
+        <thead class="table-light">
+            <tr>
+                <th>Message</th>
+                <th>Recipient</th>
+                <th>Role</th>
+                <th>Sender</th>
+                <th>Status</th>
+                <th>Sent On</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model != null && Model.Any())
+            {
+                foreach (var note in Model)
+                {
+                    var badgeClass = note.Status == "Delivered" ? "bg-success"
+                    : note.Status == "Pending" ? "bg-warning text-dark"
+                    : "bg-secondary";
+
+                    <tr>
+                        <td>@note.Message</td>
+                        <td>@note.RecipientEmail</td>
+                        <td>@note.RecipientRole</td>
+                        <td>@note.From</td>
+                        <td><span class="badge @badgeClass">@note.Status</span></td>
+                        <td>@note.SentOn</td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr><td colspan="6" class="text-center">No notifications found.</td></tr>
+            }
+        </tbody>
+    </table>
+</div>

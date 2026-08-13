@@ -1,0 +1,66 @@
+﻿@model SupportRequestViewModel
+@using System.Security.Claims
+
+@{
+    ViewData["Title"] = "HR Support & Help";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    var name = User.FindFirst("Name")?.Value ?? "";
+    var surname = User.FindFirst("Surname")?.Value ?? "";
+    var role = User.FindFirst(ClaimTypes.Role)?.Value ?? "HR";
+}
+
+<div class="container mt-4">
+    <!-- HEADER -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2>HR Support & Help</h2>
+        <div>
+            <span class="fw-bold">@name @surname</span>
+            <span class="text-muted">| @role</span>
+            <a asp-action="Index" asp-controller="HRDashboard" class="btn btn-outline-secondary btn-sm ms-3">Back to Dashboard</a>
+            <form asp-action="Logout" asp-controller="Account" method="post" class="d-inline ms-2">
+                <button type="submit" class="btn btn-outline-danger btn-sm">Sign Out</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- COMMON ISSUES -->
+    <div class="card mb-4 shadow-sm">
+        <div class="card-header bg-light">
+            <h5 class="mb-0">Common HR Issues & Solutions</h5>
+        </div>
+        <div class="card-body">
+            <ul>
+                <li><strong>I can't view uploaded documents:</strong> Check document permissions or contact admin.</li>
+                <li><strong>Verification status not updating:</strong> Ensure all required fields are submitted.</li>
+                <li><strong>Audit logs not recording actions:</strong> Confirm logging is enabled for your role.</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- SUPPORT FORM -->
+    <div class="card shadow-sm">
+        <div class="card-header bg-light">
+            <h5 class="mb-0">Submit a Support Request</h5>
+        </div>
+        <div class="card-body">
+            <form asp-action="SubmitHRSupportRequest" method="post">
+                <div class="mb-3">
+                    <label for="Message" class="form-label">Your Message</label>
+                    <textarea asp-for="Message" class="form-control" rows="5" placeholder="Describe your issue clearly..."></textarea>
+                    <span asp-validation-for="Message" class="text-danger"></span>
+                </div>
+                <button type="submit" class="btn btn-primary">Submit Request</button>
+            </form>
+
+            @if (TempData["Success"] != null)
+            {
+                <div class="alert alert-success mt-3">@TempData["Success"]</div>
+            }
+            @if (TempData["Error"] != null)
+            {
+                <div class="alert alert-danger mt-3">@TempData["Error"]</div>
+            }
+        </div>
+    </div>
+</div>

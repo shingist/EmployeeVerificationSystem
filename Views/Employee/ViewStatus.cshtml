@@ -1,0 +1,69 @@
+﻿@model EmployeeVerificationSystem.Models.VerificationStatusViewModel
+@using System.Security.Claims
+
+@{
+    ViewData["Title"] = "Verification Status";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    var employeeUid = User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? "";
+}
+
+<div class="container mt-4">
+    <!-- HEADER -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2>Verification Status</h2>
+        <div>
+           
+           
+            <a asp-action="Index" asp-controller="EmployeeDashboard" class="btn btn-outline-secondary btn-sm ms-3">Back to Dashboard</a>
+        </div>
+    </div>
+
+    <!-- OVERALL STATUS -->
+    <div class="card mb-4 shadow-sm">
+        <div class="card-header bg-light">
+            <h5 class="mb-0">Overall Verification Status</h5>
+        </div>
+        <div class="card-body">
+            @{
+                string badgeClass = Model.Status switch
+                {
+                    "Pending" => "bg-warning text-dark",
+                    "Approved" => "bg-success",
+                    "Rejected" => "bg-danger",
+                    _ => "bg-secondary"
+                };
+            }
+            <p><strong>Status:</strong> <span class="badge @badgeClass">@Model.Status</span></p>
+            <p><strong>Last Update:</strong> @(Model.SubmittedAt?.ToString("yyyy-MM-dd") ?? "Not submitted")</p>
+            <p><strong>Estimated Completion:</strong> @(Model.EstimatedCompletion?.ToString("yyyy-MM-dd") ?? "N/A")</p>
+        </div>
+    </div>
+
+    <!-- ACTION REQUIRED -->
+    @if (Model.Status == "Pending")
+    {
+        <div class="alert alert-warning">
+            <strong>Action Required!</strong> Your verification is under review. Please ensure your documents are submitted via the Upload Documents section.
+        </div>
+    }
+
+    <!-- DOCUMENT REVIEW STATUS -->
+    <div class="card mb-4 shadow-sm">
+        <div class="card-header bg-light">
+            <h5 class="mb-0">Document Review Status</h5>
+        </div>
+        <div class="card-body">
+            <div class="mb-3">
+                <h6>ID Document</h6>
+                <p><strong>Status:</strong> <span class="badge bg-secondary">Not Available</span></p>
+                <p><strong>Feedback:</strong> No feedback yet. Upload your document to begin review.</p>
+            </div>
+            <div class="mb-3">
+                <h6>Employment Contract</h6>
+                <p><strong>Status:</strong> <span class="badge bg-secondary">Not Available</span></p>
+                <p><strong>Feedback:</strong> No feedback yet. Upload your document to begin review.</p>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,57 @@
+﻿@model List<EmployeeVerificationSystem.Models.EmployeeVerificationViewModel>
+@{
+    ViewData["Title"] = "Verification Reports";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2>Verification Reports</h2>
+        <a asp-action="SystemAnalytics" asp-controller="Admin" class="btn btn-outline-secondary btn-sm">Back to Analytics</a>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-bordered table-striped">
+            <thead class="table-light">
+                <tr>
+                    <th>Name</th>
+                    <th>UID</th>
+                    <th>Department</th>
+                    <th>Position</th>
+                    <th>Status</th>
+                    <th>Submitted</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var v in Model)
+                {
+                    <tr>
+                        <td>@v.fullName</td>
+                        <td>@v.employeeUid</td>
+                        <td>@v.department</td>
+                        <td>@v.position</td>
+                        <td>
+                            @if (v.status == "Approved")
+                            {
+                                <span class="badge bg-success">Approved</span>
+                            }
+                            else if (v.status == "Pending")
+                            {
+                                <span class="badge bg-warning text-dark">Pending</span>
+                            }
+                            else if (v.status == "Rejected")
+                            {
+                                <span class="badge bg-danger">Rejected</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">@v.status</span>
+                            }
+                        </td>
+                        <td>@(v.submittedAt?.ToString("yyyy-MM-dd") ?? "N/A")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

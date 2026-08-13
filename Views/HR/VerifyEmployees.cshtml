@@ -1,0 +1,91 @@
+﻿@model List<EmployeeVerificationViewModel>
+@using System.Security.Claims
+
+@{
+    ViewData["Title"] = "Employee Verification Center";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    var name = User.FindFirst("Name")?.Value ?? "";
+    var surname = User.FindFirst("Surname")?.Value ?? "";
+    var role = User.FindFirst(ClaimTypes.Role)?.Value ?? "HR";
+}
+
+<div class="container mt-4">
+    <!-- HEADER -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2>Employee Verification Center</h2>
+        <div>
+            <span class="fw-bold">@name @surname</span>
+            <span class="text-muted">| @role</span>
+            <a asp-action="Index" asp-controller="HRDashboard" class="btn btn-outline-secondary btn-sm ms-3">Back to Dashboard</a>
+            <form asp-action="Logout" asp-controller="Account" method="post" class="d-inline ms-2">
+                <button type="submit" class="btn btn-outline-danger btn-sm">Sign Out</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- STATUS SUMMARY -->
+    <div class="row text-center mb-4">
+        <div class="col-md-2"><div class="card border-secondary"><div class="card-body"><h6>Total Requests</h6><p class="display-6">@Model.Count</p></div></div></div>
+        <div class="col-md-2"><div class="card border-warning"><div class="card-body"><h6>Pending</h6><p class="display-6">@Model.Count(v => v.status == "Pending")</p></div></div></div>
+        <div class="col-md-2"><div class="card border-success"><div class="card-body"><h6>Approved</h6><p class="display-6">@Model.Count(v => v.status == "Approved")</p></div></div></div>
+        <div class="col-md-2"><div class="card border-danger"><div class="card-body"><h6>Rejected</h6><p class="display-6">@Model.Count(v => v.status == "Rejected")</p></div></div></div>
+        <div class="col-md-2"><div class="card border-dark"><div class="card-body"><h6>Needs Review</h6><p class="display-6">@Model.Count(v => v.status == "Needs Review")</p></div></div></div>
+    </div>
+
+    <!-- REQUEST LIST -->
+    @foreach (var v in Model)
+    {
+        <div class="card mb-3 shadow-sm">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col-md-2 text-center">
+                        <img src="~/images/profile-placeholder.png" alt="Profile" class="img-fluid rounded-circle" style="max-width: 60px;" />
+                    </div>
+                    <div class="col-md-10">
+                        <h5>@v.fullName</h5>
+                        <p class="mb-1"><strong>Department:</strong> @v.department</p>
+                        <p class="mb-1"><strong>Position:</strong> @v.position</p>
+                        <p class="mb-1"><strong>Submitted:</strong> @(v.submittedAt?.ToString("yyyy-MM-dd") ?? "N/A")</p>
+                        <p class="mb-1">
+                            <strong>Status:</strong>
+                            @if (v.status == "Approved")
+                            {
+                                <span class="badge bg-success">Approved</span>
+                            }
+                            else if (v.status == "Pending")
+                            {
+                                <span class="badge bg-warning text-dark">Pending</span>
+                            }
+                            else if (v.status == "Rejected")
+                            {
+                                <span class="badge bg-danger">Rejected</span>
+                            }
+                            else if (v.status == "Needs Review")
+                            {
+                                <span class="badge bg-dark">Needs Review</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">Unverified</span>
+                            }
+                        </p>
+                        <div class="mt-2">
+                            <a asp-action="ViewRequest" asp-controller="HR" asp-route-uid="@v.employeeUid" class="btn btn-outline-secondary btn-sm">View</a>
+
+                            <form asp-action="ApproveRequest" asp-controller="HR" method="post" class="d-inline">
+                                <input type="hidden" name="uid" value="@v.employeeUid" />
+                                <button type="submit" class="btn btn-success btn-sm">Approve</button>
+                            </form>
+
+                            <form asp-action="RejectRequest" asp-controller="HR" method="post" class="d-inline">
+                                <input type="hidden" name="uid" value="@v.employeeUid" />
+                                <button type="submit" class="btn btn-danger btn-sm">Reject</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>

@@ -1,0 +1,46 @@
+﻿@model List<EmployeeVerificationSystem.Models.UploadedDocumentViewModel>
+
+@{
+    ViewData["Title"] = "Document Verification";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container mt-4">
+    <h2>Document Verification</h2>
+    <p class="text-muted">Review documents uploaded by employees</p>
+
+    <table class="table table-bordered table-striped">
+        <thead class="table-light">
+            <tr>
+                <th>Uploaded By</th>
+                <th>Document Type</th>
+                <th>File Name</th>
+                <th>Upload Date</th>
+                <th>Status</th>
+                <th>Feedback</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model != null && Model.Any())
+            {
+                foreach (var doc in Model)
+                {
+                    var badgeClass = doc.Status == "Uploaded" ? "bg-success" : "bg-secondary";
+
+                    <tr>
+                        <td>@doc.UploadedBy</td>
+                        <td>@doc.DocumentType</td>
+                        <td>@doc.FileName</td>
+                        <td>@doc.UploadDate</td>
+                        <td><span class="badge @badgeClass">@doc.Status</span></td>
+                        <td>@doc.Feedback</td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr><td colspan="6" class="text-center">No documents found.</td></tr>
+            }
+        </tbody>
+    </table>
+</div>
