@@ -18,6 +18,7 @@
                 <th>Upload Date</th>
                 <th>Status</th>
                 <th>Feedback</th>
+                <th>Review</th>
             </tr>
         </thead>
         <tbody>
@@ -34,12 +35,21 @@
                         <td>@doc.UploadDate</td>
                         <td><span class="badge @badgeClass">@doc.Status</span></td>
                         <td>@doc.Feedback</td>
+                        <td>
+                            <form asp-action="ReviewDocument" asp-controller="HR" method="post" class="d-flex gap-1">
+                                <input type="hidden" name="uid" value="@doc.Uid" />
+                                <input type="hidden" name="documentKey" value="@doc.DocumentKey" />
+                                <input type="text" name="feedback" class="form-control form-control-sm" placeholder="Feedback" />
+                                <button type="submit" name="status" value="Verified" class="btn btn-success btn-sm">Verify</button>
+                                <button type="submit" name="status" value="Rejected" class="btn btn-danger btn-sm">Reject</button>
+                            </form>
+                        </td>
                     </tr>
                 }
             }
             else
             {
-                <tr><td colspan="6" class="text-center">No documents found.</td></tr>
+                <tr><td colspan="7" class="text-center">No documents found.</td></tr>
             }
         </tbody>
     </table>

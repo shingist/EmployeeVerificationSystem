@@ -363,3 +363,10 @@ MigrationBackup/
 FodyWeavers.xsd
 
 secrets/
+
+# Runtime uploads and generated app files
+**/wwwroot/uploads/
+**/.dart_tool/
+**/build/
+.flutter-plugins
+.flutter-plugins-dependencies

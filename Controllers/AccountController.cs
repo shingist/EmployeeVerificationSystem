@@ -34,7 +34,14 @@ namespace EmployeeVerificationSystem.Controllers
             if (string.IsNullOrEmpty(role))
                 return RedirectToAction("SelectRole");
 
-            ViewBag.Role = role.ToLower(); // normalize
+            var normalizedRole = role.Trim().ToLowerInvariant();
+            if (normalizedRole is not ("employee" or "hr"))
+            {
+                TempData["Error"] = "Administrator accounts must be provisioned by an existing administrator.";
+                return RedirectToAction("SelectRole");
+            }
+
+            ViewBag.Role = normalizedRole;
             return View();
         }
         [HttpPost]
@@ -49,8 +56,22 @@ namespace EmployeeVerificationSystem.Controllers
 
             try
             {
-                var normalizedEmail = email.Trim().ToLower();
-                var normalizedRole = role.Trim().ToLower();
+                var normalizedEmail = email.Trim().ToLowerInvariant();
+                var normalizedRole = role.Trim().ToLowerInvariant();
+
+                if (normalizedRole is not ("employee" or "hr"))
+                {
+                    ViewBag.Error = "Administrator accounts must be provisioned by an existing administrator.";
+                    ViewBag.Role = normalizedRole;
+                    return View();
+                }
+
+                if (form["ConfirmPassword"].ToString() != password)
+                {
+                    ViewBag.Error = "Passwords do not match.";
+                    ViewBag.Role = normalizedRole;
+                    return View();
+                }
 
                 var otherData = new Dictionary<string, object>
                 {

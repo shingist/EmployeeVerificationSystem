@@ -99,6 +99,25 @@ namespace EmployeeVerificationSystem.Services
             return await FirebaseAuth.DefaultInstance.VerifyIdTokenAsync(idToken);
         }
 
+        public async Task<string?> ChangePasswordAsync(string email, string currentPassword, string newPassword)
+        {
+            var signIn = await SignInWithEmailPasswordAsync(email, currentPassword);
+            if (signIn == null)
+                return "The current password is incorrect.";
+
+            var uid = signIn.RootElement.GetProperty("localId").GetString();
+            if (string.IsNullOrEmpty(uid))
+                return "Unable to identify the authenticated account.";
+
+            await FirebaseAuth.DefaultInstance.UpdateUserAsync(new UserRecordArgs
+            {
+                Uid = uid,
+                Password = newPassword
+            });
+
+            return null;
+        }
+
         public async Task<JsonDocument?> SignInWithEmailPasswordAsync(string email, string password)
         {
             if (string.IsNullOrEmpty(_apiKey))

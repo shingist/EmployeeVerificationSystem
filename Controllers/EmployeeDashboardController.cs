@@ -75,7 +75,11 @@ namespace EmployeeVerificationSystem.Controllers
                 statusMap["verification"] = "Submitted";
 
                 var data = verificationQuery.Documents[0].ToDictionary();
-                if (data.ContainsKey("submittedAt") && data["submittedAt"] is Timestamp ts)
+                var submittedTimestamp = data.ContainsKey("submittedAt")
+                    ? data["submittedAt"]
+                    : data.ContainsKey("submitted_at") ? data["submitted_at"] : null;
+
+                if (submittedTimestamp is Timestamp ts)
                 {
                     var date = ts.ToDateTime().ToString("MMM dd, yyyy");
                     recentActivity.Add($"Verification form submitted – {date}");

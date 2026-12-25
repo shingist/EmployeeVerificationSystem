@@ -1,10 +1,12 @@
 ﻿using EmployeeVerificationSystem.Models;
 using Google.Cloud.Firestore;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
 
 namespace EmployeeVerificationSystem.Controllers
 {
+    [Authorize(Roles = "employee")]
     public class EmployeeController : Controller
     {
         private readonly FirestoreDb _firestore;
@@ -43,18 +45,41 @@ namespace EmployeeVerificationSystem.Controllers
         //Save Documents Async
         private async Task<bool> SaveDocumentAsync(string uid, string name, string docKey, IFormFile file, string label)
         {
+            var allowedExtensions = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+            {
+                ".pdf", ".jpg", ".jpeg", ".png"
+            };
+
             if (file == null || file.Length == 0 || file.Length > 5 * 1024 * 1024)
                 return false;
 
+            var originalName = Path.GetFileName(file.FileName);
+            var extension = Path.GetExtension(originalName);
+            if (!allowedExtensions.Contains(extension))
+                return false;
+
+            var uploadDirectory = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "uploads", uid, docKey);
+            Directory.CreateDirectory(uploadDirectory);
+
+            var storedName = $"{DateTime.UtcNow:yyyyMMddHHmmssfff}-{Guid.NewGuid():N}{extension.ToLowerInvariant()}";
+            var fullPath = Path.Combine(uploadDirectory, storedName);
+            await using (var stream = new FileStream(fullPath, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+            {
+                await file.CopyToAsync(stream);
+            }
+
+            var relativePath = $"/uploads/{Uri.EscapeDataString(uid)}/{Uri.EscapeDataString(docKey)}/{Uri.EscapeDataString(storedName)}";
             var metadata = new Dictionary<string, object>
-    {
-        { "documentType", label },
-        { "fileName", Path.GetFileName(file.FileName) },
-        { "status", "Uploaded" },
-        { "uploadedBy", name },
-        { "uploadDate", Timestamp.FromDateTime(DateTime.UtcNow) },
-        { "feedback", "Pending review" }
-    };
+            {
+                { "documentType", label },
+                { "fileName", originalName },
+                { "storedFileName", storedName },
+                { "downloadUrl", relativePath },
+                { "status", "Uploaded" },
+                { "uploadedBy", name },
+                { "uploadDate", Timestamp.FromDateTime(DateTime.UtcNow) },
+                { "feedback", "Pending review" }
+            };
 
             await _firestore.Collection("uploaded_documents")
                 .Document(uid)
@@ -200,6 +225,7 @@ namespace EmployeeVerificationSystem.Controllers
             {
                 var uid = User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? Guid.NewGuid().ToString();
 
+                var submittedAt = Timestamp.FromDateTime(DateTime.UtcNow);
                 var data = new Dictionary<string, object>
                 {
                     { "uid", uid },
@@ -209,7 +235,8 @@ namespace EmployeeVerificationSystem.Controllers
                     { "department", Department },
                     { "position", Position },
                     { "status", "Pending" },
-                    { "submitted_at", Timestamp.FromDateTime(DateTime.UtcNow) }
+                    { "submittedAt", submittedAt },
+                    { "submitted_at", submittedAt }
                 };
 
                 await _firestore.Collection("verifications")

@@ -1,16 +1,21 @@
 ﻿using EmployeeVerificationSystem.Models;
+using EmployeeVerificationSystem.Services;
 using Google.Apis.Auth.OAuth2;
 using Google.Cloud.Firestore;
 using Grpc.Auth;
+using FirebaseAdmin.Auth;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
 
 namespace EmployeeVerificationSystem.Controllers
 {
+    [Authorize(Roles = "admin")]
     public class AdminController : Controller
     {
         private readonly IConfiguration _config;
         private readonly FirestoreDb _firestore;
+        private readonly FirebaseAuthService _firebaseAuth;
 
         //Dictionary list for departments
         private readonly Dictionary<string, double> departmentSalaries = new()
@@ -31,9 +36,10 @@ namespace EmployeeVerificationSystem.Controllers
             { "Legal Services", 38000 }
         };
 
-        public AdminController(IConfiguration config)
+        public AdminController(IConfiguration config, FirebaseAuthService firebaseAuth)
         {
             _config = config;
+            _firebaseAuth = firebaseAuth;
             var projectId = _config["Firebase:ProjectId"];
             var credentialPath = _config["Firebase:ServiceAccountPath"];
 
@@ -239,6 +245,70 @@ public async Task<IActionResult> EditUser(UserSummary model)
             return View();
         }//End System Settings
 
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ChangePassword(string currentPassword, string newPassword, string confirmPassword)
+        {
+            if (string.IsNullOrWhiteSpace(currentPassword) || string.IsNullOrWhiteSpace(newPassword))
+            {
+                TempData["Error"] = "All password fields are required.";
+                return RedirectToAction("SystemSettings");
+            }
+
+            if (newPassword.Length < 6)
+            {
+                TempData["Error"] = "The new password must contain at least 6 characters.";
+                return RedirectToAction("SystemSettings");
+            }
+
+            if (!string.Equals(newPassword, confirmPassword, StringComparison.Ordinal))
+            {
+                TempData["Error"] = "The new passwords do not match.";
+                return RedirectToAction("SystemSettings");
+            }
+
+            var email = User.FindFirst(ClaimTypes.Name)?.Value;
+            if (string.IsNullOrEmpty(email))
+            {
+                TempData["Error"] = "Unable to identify the signed-in administrator.";
+                return RedirectToAction("SystemSettings");
+            }
+
+            var error = await _firebaseAuth.ChangePasswordAsync(email, currentPassword, newPassword);
+            if (error != null)
+            {
+                TempData["Error"] = error;
+                return RedirectToAction("SystemSettings");
+            }
+
+            TempData["Message"] = "Password changed successfully.";
+            return RedirectToAction("SystemSettings");
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteUser(string uid)
+        {
+            if (string.IsNullOrWhiteSpace(uid))
+            {
+                TempData["Message"] = "A valid user ID is required.";
+                return RedirectToAction("UserManagement");
+            }
+
+            var currentUid = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            if (string.Equals(uid, currentUid, StringComparison.OrdinalIgnoreCase))
+            {
+                TempData["Message"] = "You cannot delete the currently signed-in administrator.";
+                return RedirectToAction("UserManagement");
+            }
+
+            await FirebaseAuth.DefaultInstance.DeleteUserAsync(uid);
+            await _firestore.Collection("users").Document(uid).DeleteAsync();
+
+            TempData["Message"] = "User deleted successfully.";
+            return RedirectToAction("UserManagement");
+        }
+
         //Document Verification
         public async Task<IActionResult> DocumentVerification()
         {
@@ -273,6 +343,38 @@ public async Task<IActionResult> EditUser(UserSummary model)
 
 
         //End Document Verification
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ReviewDocument(string uid, string documentKey, string status, string feedback)
+        {
+            if (string.IsNullOrWhiteSpace(uid) || string.IsNullOrWhiteSpace(documentKey))
+            {
+                TempData["Error"] = "Missing document information.";
+                return RedirectToAction("DocumentVerification");
+            }
+
+            if (status is not ("Verified" or "Rejected" or "Uploaded"))
+            {
+                TempData["Error"] = "Invalid document status.";
+                return RedirectToAction("DocumentVerification");
+            }
+
+            await _firestore.Collection("uploaded_documents")
+                .Document(uid)
+                .Collection("documents")
+                .Document(documentKey)
+                .UpdateAsync(new Dictionary<string, object>
+                {
+                    { "status", status },
+                    { "feedback", string.IsNullOrWhiteSpace(feedback) ? "Reviewed by administrator" : feedback.Trim() },
+                    { "reviewedAt", Timestamp.GetCurrentTimestamp() },
+                    { "reviewedBy", User.FindFirst(ClaimTypes.Name)?.Value ?? "Administrator" }
+                });
+
+            TempData["Message"] = $"Document marked as {status}.";
+            return RedirectToAction("DocumentVerification");
+        }
 
         //Verification Management
         public async Task<IActionResult> VerificationManagement()

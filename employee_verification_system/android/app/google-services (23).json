@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "413480518249",
+    "project_id": "employeeverificationsyst-7e56a",
+    "storage_bucket": "employeeverificationsyst-7e56a.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:413480518249:android:df661b16ebf1459ca618f8",
+        "android_client_info": {
+          "package_name": "com.example.employee_verification_system"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAh67aJop6qmw-9LhNk6peKjBWOdejheZw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

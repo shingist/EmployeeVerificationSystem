@@ -44,7 +44,7 @@
             <h5 class="mb-0">Submit a Support Request</h5>
         </div>
         <div class="card-body">
-            <form asp-action="SubmitHRSupportRequest" method="post">
+            <form asp-action="SubmitHRSupportRequest" asp-controller="HR" method="post">
                 <div class="mb-3">
                     <label for="Message" class="form-label">Your Message</label>
                     <textarea asp-for="Message" class="form-control" rows="5" placeholder="Describe your issue clearly..."></textarea>

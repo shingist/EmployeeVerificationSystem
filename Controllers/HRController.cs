@@ -1,10 +1,12 @@
 ﻿using EmployeeVerificationSystem.Models;
 using Google.Cloud.Firestore;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
 
 namespace EmployeeVerificationSystem.Controllers
 {
+    [Authorize(Roles = "hr")]
     public class HRController : Controller
     {
         private readonly FirestoreDb _firestore;
@@ -47,6 +49,38 @@ namespace EmployeeVerificationSystem.Controllers
             return View(allDocs);
         }
         //End Document Verification
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ReviewDocument(string uid, string documentKey, string status, string feedback)
+        {
+            if (string.IsNullOrWhiteSpace(uid) || string.IsNullOrWhiteSpace(documentKey))
+            {
+                TempData["Error"] = "Missing document information.";
+                return RedirectToAction("DocumentVerification");
+            }
+
+            if (status is not ("Verified" or "Rejected" or "Uploaded"))
+            {
+                TempData["Error"] = "Invalid document status.";
+                return RedirectToAction("DocumentVerification");
+            }
+
+            await _firestore.Collection("uploaded_documents")
+                .Document(uid)
+                .Collection("documents")
+                .Document(documentKey)
+                .UpdateAsync(new Dictionary<string, object>
+                {
+                    { "status", status },
+                    { "feedback", string.IsNullOrWhiteSpace(feedback) ? "Reviewed by HR" : feedback.Trim() },
+                    { "reviewedAt", Timestamp.GetCurrentTimestamp() },
+                    { "reviewedBy", User.FindFirst(ClaimTypes.Name)?.Value ?? "HR" }
+                });
+
+            TempData["Success"] = $"Document marked as {status}.";
+            return RedirectToAction("DocumentVerification");
+        }
 
         //Notifications
         [HttpGet]
@@ -315,7 +349,16 @@ namespace EmployeeVerificationSystem.Controllers
         }//End Reject Request
 
         //Support Request
+        [HttpGet]
+        public IActionResult Support() => View(new SupportRequestViewModel());
+
         [HttpPost]
+        [ValidateAntiForgeryToken]
+        public Task<IActionResult> SubmitHRSupportRequest(SupportRequestViewModel model)
+            => Support(model);
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Support(SupportRequestViewModel model)
         {
             if (!ModelState.IsValid)

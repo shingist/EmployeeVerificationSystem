@@ -11,7 +11,10 @@ var builder = WebApplication.CreateBuilder(args);
 
 // ? Load Firebase settings
 var firebase = builder.Configuration.GetSection("Firebase");
-var serviceAccountPath = firebase["ServiceAccountPath"];
+var configuredServiceAccountPath = firebase["ServiceAccountPath"];
+var serviceAccountPath = !string.IsNullOrWhiteSpace(configuredServiceAccountPath) && !Path.IsPathRooted(configuredServiceAccountPath)
+    ? Path.Combine(builder.Environment.ContentRootPath, configuredServiceAccountPath)
+    : configuredServiceAccountPath;
 
 // ? Initialize Firebase Admin SDK
 if (!string.IsNullOrEmpty(serviceAccountPath) && File.Exists(serviceAccountPath))
@@ -51,7 +54,12 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
     .AddCookie(options =>
     {
         options.LoginPath = "/Account/Login";
+        options.AccessDeniedPath = "/Account/AccessDenied";
         options.Cookie.HttpOnly = true;
+        options.Cookie.IsEssential = true;
+        options.Cookie.SameSite = SameSiteMode.Lax;
+        options.ExpireTimeSpan = TimeSpan.FromHours(8);
+        options.SlidingExpiration = true;
     });
 
 builder.Services.AddEndpointsApiExplorer();
